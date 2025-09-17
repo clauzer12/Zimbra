@@ -1,0 +1,54 @@
+You can follow the steps below and it should work.
+
+A). Install the ldap+mailbox+LDS on the first node.
+
+- When you set the license option:
+
+**25) License Activation:                      UNSET
+
+- You need to choose the 2nd option:
+
+1) Activate license with installation
+2) Activate license after installation
+
+
+B). Install the 2nd node. Proxy+MTA+LDS.
+
+- when the installation gets complete, install the license package manually on the 2nd node.
+
+    or Ubuntu, execute the command as root user:
+
+    apt-get install zimbra-license-daemon
+
+    For RHEL, execute the command as root user:
+
+    yum install zimbra-license-daemon
+
+- Enable the license service and re-start the LDS service:
+
+su - zimbra
+zmprov ms `zmhostname` +zimbraServiceEnabled license-daemon
+zmprov mcf zimbraLicenseDaemonServerHost `zmhostname`
+zmlicensectl --service restart
+
+C). Disable license service on node1.
+
+su - zimbra
+zmprov ms `zmhostname` -zimbraServiceEnabled license-daemon
+zmcontrol restart
+
+- Remove the LDS package:
+
+apt remove zimbra-license-daemon
+
+or
+
+yum remove zimbra-license-daemon
+
+
+D). Activate the license by running this command on the node1
+
+su - zimbra
+zmlicense -a <License key>
+zmcontrol restart
+zmmlicense -p
